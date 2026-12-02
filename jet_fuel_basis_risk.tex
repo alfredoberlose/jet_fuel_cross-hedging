@@ -1,0 +1,518 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=2.5cm,right=2.5cm,top=2.4cm,bottom=2.4cm]{geometry}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+\usepackage{setspace}
+
+\captionsetup{font=small,labelfont=bf}
+\setstretch{1.05}
+\setlength{\parskip}{0.4em}
+
+\title{\textbf{Cross-Hedging Jet Fuel with Brent and Heating Oil}\\[2mm]
+\large Measuring Basis Risk on Weekly Data, 2000--2026}
+
+\author{Alfredo Berlose\\[1mm]
+\small \href{https://github.com/alfredoberlose}{github.com/alfredoberlose}}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+\noindent Jet fuel has no liquid futures contract of its own, so an airline or a physical trader
+who wants to hedge jet fuel exposure has to use a related instrument and accept the residual
+risk. This note measures that residual, the basis risk, for the two standard proxies: Brent
+crude and New York Harbor heating oil. On weekly data from 2000 to 2026, the
+minimum-variance hedge ratio is well below one for both instruments, at $0.56$ for Brent and
+$0.54$ for heating oil, and the corresponding hedge effectiveness is $37.8\%$ and $42.6\%$.
+Heating oil is therefore the better proxy, even though it is quoted at a different delivery
+point from the jet fuel series, which suggests that product similarity matters more than the
+liquidity of the benchmark. The ratio is worth estimating: a one-for-one hedge removes only
+$15.1\%$ of the variance with Brent and $10.6\%$ with heating oil, and in the heating oil case
+it produces a worst week of $-41.9\%$ against $-30.5\%$ for the unhedged position, so the naive
+hedge makes the tail worse than no hedge at all. Finally, a ratio re-estimated every week on
+the previous year of data delivers almost the same variance reduction as the full-sample
+estimate, $46.4\%$ against $46.6\%$ for heating oil, which indicates that the instability of
+the rolling estimate is not severe enough to prevent its use in practice.
+\end{abstract}
+
+\section{Introduction}
+
+Derivatives written directly on jet fuel exist, but they are thinly traded. The over-the-counter
+alternative carries dealer spreads and, when the trade is not centrally cleared, counterparty
+risk. For this reason the market practice is to cross-hedge with the most liquid instruments of
+the energy complex, and then to accept that the price of the hedge and the price of the exposure
+do not move together. That difference is the basis, and its variability is the basis risk.
+
+This note compares two proxies that follow opposite logics. Brent crude is a different product,
+but it is the benchmark that drives the whole complex upstream. Heating oil is a middle
+distillate, like jet fuel, so it is close on the product side. The question is which form of
+proximity, to the benchmark or to the product, removes more risk, and how much basis risk
+survives in either case.
+
+Three questions organise the study. First, how much of the variance of jet fuel returns can each
+instrument hedge away. Second, how much is lost by hedging one unit of jet fuel with one unit of
+the proxy, instead of estimating the ratio. Third, whether the estimated ratio is stable enough
+to be used out of sample.
+
+\section{Data}
+
+All three series are taken from FRED and are aligned to weekly observations on Friday. Table~\ref{tab:data}
+lists them.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lll}
+\toprule
+\textbf{Series} & \textbf{FRED code} & \textbf{Description} \\
+\midrule
+Jet fuel & \texttt{WJFUELUSGULF} & US Gulf Coast kerosene-type jet fuel spot, weekly \\
+Brent & \texttt{DCOILBRENTEU} & Brent crude spot price (Europe), daily \\
+Heating oil & \texttt{DHOILNYH} & New York Harbor No.~2 heating oil spot, daily \\
+\bottomrule
+\end{tabular}
+\caption{Data sources.}
+\label{tab:data}
+\end{table}
+
+The jet fuel series is already weekly, while Brent and heating oil are daily. The two daily
+series are therefore resampled to Friday, taking the last observation of each week, \emph{before}
+the three are merged. This step matters more than it looks: if the series are merged at their
+native frequencies, the daily observations line up with the weekly index only on the dates that
+happen to coincide, and the subsequent removal of missing values discards most of the sample.
+After the alignment the panel contains 1{,}387 weekly observations, which give 1{,}386 weekly
+log returns from January 2000 to September 2026.
+
+One feature of this data set should be stated at the start rather than hidden in a footnote. The
+jet fuel series is priced on the \textbf{US Gulf Coast} and the heating oil series in \textbf{New
+York Harbor}. The heating oil hedge therefore carries a geographic basis on top of the product
+basis. Section~\ref{sec:extremes} shows what this costs in practice, and the final results show
+that it is not enough to make heating oil the inferior proxy.
+
+\section{The minimum-variance hedge ratio}
+
+A short hedge of one unit of jet fuel with $h$ units of the proxy has weekly return
+\begin{equation}
+r_{\text{hedged}} = r_S - h\,r_F ,
+\end{equation}
+and variance
+\begin{equation}
+\sigma^2_{\text{hedged}} = \sigma_S^2 - 2h\rho\,\sigma_S\sigma_F + h^2\sigma_F^2 .
+\label{eq:parabola}
+\end{equation}
+The variance is a parabola in $h$. Minimising it gives the minimum-variance hedge ratio
+\begin{equation}
+h^* = \rho\,\frac{\sigma_S}{\sigma_F} = \frac{\operatorname{cov}(S,F)}{\operatorname{var}(F)},
+\label{eq:hstar}
+\end{equation}
+which is also the slope of an ordinary least squares regression of jet fuel returns on proxy
+returns. Substituting \eqref{eq:hstar} back into \eqref{eq:parabola} leaves
+\begin{equation}
+\sigma^2_{\text{hedged}} = \sigma_S^2\,(1-\rho^2),
+\end{equation}
+so the share of variance that the hedge can remove, the hedge effectiveness, is exactly $\rho^2$,
+the $R^2$ of that regression. This is the result of Johnson (1960) and Ederington (1979), and
+everything that follows is a check on how well it survives contact with real data.
+
+\section{Descriptive statistics}
+
+Table~\ref{tab:desc} reports the weekly log returns. The first result of the study is already
+visible: jet fuel is \emph{less} volatile than both of its candidate hedges, with a weekly
+standard deviation of $4.95\%$ against $5.40\%$ for Brent and $6.03\%$ for heating oil. By
+equation~\eqref{eq:hstar} the hedge ratio scales with $\sigma_S/\sigma_F$, so it will be below
+one for both instruments before any correlation is even computed.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lrrr}
+\toprule
+ & \textbf{Jet fuel} & \textbf{Brent} & \textbf{Heating oil} \\
+\midrule
+Observations & 1{,}386 & 1{,}386 & 1{,}386 \\
+Mean & 0.0012 & 0.0011 & 0.0014 \\
+Standard deviation & 0.0495 & 0.0540 & 0.0603 \\
+Minimum & $-0.3051$ & $-0.3464$ & $-0.6450$ \\
+First quartile & $-0.0244$ & $-0.0262$ & $-0.0278$ \\
+Median & 0.0034 & 0.0047 & 0.0013 \\
+Third quartile & 0.0267 & 0.0326 & 0.0330 \\
+Maximum & 0.2286 & 0.2945 & 0.5790 \\
+\bottomrule
+\end{tabular}
+\caption{Weekly log returns, January 2000 to September 2026.}
+\label{tab:desc}
+\end{table}
+
+The extreme values of the heating oil series are much wider than those of the other two. The
+minimum of $-64.5\%$ and the maximum of $+57.9\%$ are not data errors, and
+Section~\ref{sec:extremes} explains where they come from.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/weekly_returns.png}
+\caption{Weekly log returns of the three series.}
+\end{figure}
+
+\section{Static hedge ratios}
+
+Table~\ref{tab:static} reports the full-sample results for both instruments.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lrr}
+\toprule
+ & \textbf{Brent} & \textbf{Heating oil} \\
+\midrule
+Correlation with jet fuel & 0.6148 & 0.6523 \\
+Hedge ratio $h^*$ & 0.5636 & 0.5356 \\
+Hedge effectiveness $\rho^2$ & 0.3780 & 0.4255 \\
+\midrule
+Volatility, unhedged & 0.0495 & 0.0495 \\
+Volatility, hedged at $h^*$ & 0.0390 & 0.0375 \\
+Volatility, hedged at $h=1$ & 0.0456 & 0.0468 \\
+\midrule
+Variance reduction at $h^*$ & 0.3780 & 0.4255 \\
+Variance reduction at $h=1$ & 0.1514 & 0.1056 \\
+\bottomrule
+\end{tabular}
+\caption{Static hedge ratios and effectiveness, full sample.}
+\label{tab:static}
+\end{table}
+
+Heating oil is the better proxy on every measure that uses the estimated ratio. Its correlation
+with jet fuel is higher, $0.65$ against $0.61$, and it removes $42.6\%$ of the variance against
+$37.8\%$ for Brent. This is the opposite of what the location of the two contracts would suggest,
+because the heating oil series is quoted in New York Harbor while the jet fuel series is quoted
+on the Gulf Coast, whereas Brent carries no such mismatch. Product similarity therefore appears
+to dominate: two middle distillates track each other better than a middle distillate and a crude
+benchmark, even across delivery points.
+
+The second observation is that both hedges leave the larger part of the risk in place. Even the
+better of the two removes less than half of the variance, so more than half of the weekly
+movement of jet fuel is basis and cannot be hedged with these instruments at any ratio.
+
+Figure~\ref{fig:scatter} shows the same result geometrically. The fitted line through each cloud
+\emph{is} $h^*$: its slope is the hedge ratio, and the dispersion of the points around it is the
+basis risk.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/scatter_regression.png}
+\caption{Jet fuel weekly returns against each proxy, with the fitted minimum-variance ratio.}
+\label{fig:scatter}
+\end{figure}
+
+\section{The cost of a naive hedge}
+
+The one-for-one hedge is a particular point on the parabola \eqref{eq:parabola}, not a neutral
+default. Setting $h=1$ gives a variance reduction of
+\begin{equation}
+1 - \frac{\operatorname{var}(S-F)}{\operatorname{var}(S)}
+= \frac{\sigma_F}{\sigma_S}\left(2\rho - \frac{\sigma_F}{\sigma_S}\right),
+\label{eq:naive}
+\end{equation}
+which is negative whenever $\rho < \sigma_F/(2\sigma_S)$. On this sample the ratio
+$\sigma_F/\sigma_S$ is $1.091$ for Brent and $1.218$ for heating oil, so the naive hedge becomes
+harmful below a correlation of $0.545$ and $0.609$ respectively. The observed correlations,
+$0.615$ and $0.652$, sit just above those thresholds. Both naive hedges therefore still reduce
+variance, but by a thin margin, and equation~\eqref{eq:naive} reproduces the figures in
+Table~\ref{tab:static} exactly: $1.091 \times (1.230 - 1.091) = 0.151$ and
+$1.218 \times (1.305 - 1.218) = 0.106$.
+
+The practical consequence is large. With heating oil, the instrument that performs best when the
+ratio is estimated, a one-for-one hedge removes only $10.6\%$ of the variance instead of
+$42.6\%$. Three quarters of the available benefit is lost by choosing a round number instead of
+estimating one. Figure~\ref{fig:parabola} shows the full trade-off.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/variance_vs_hedge_ratio.png}
+\caption{Variance of the hedged position as a function of the hedge ratio.}
+\label{fig:parabola}
+\end{figure}
+
+\section{Tail risk}
+
+Variance is one summary among several, and not the one a risk manager worries about most. A hedge
+can reduce variance and still leave a heavy left tail, because the weeks in which the basis moves
+against the hedger are not the average weeks. Table~\ref{tab:tail} reports the distribution of
+each hedged position.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \textbf{Volatility} & \textbf{VaR 95\%} & \textbf{VaR 99\%} & \textbf{Worst week} & \textbf{Skewness} & \textbf{Exc. kurtosis} \\
+\midrule
+Unhedged & 0.0495 & $-0.0761$ & $-0.1257$ & $-0.3051$ & $-0.2796$ & 4.58 \\
+Brent, $h^*$ & 0.0390 & $-0.0595$ & $-0.1232$ & $-0.2199$ & $-0.1223$ & 4.92 \\
+Brent, $h=1$ & 0.0456 & $-0.0679$ & $-0.1406$ & $-0.2787$ & $-0.1489$ & 4.76 \\
+Heating oil, $h^*$ & 0.0375 & $-0.0548$ & $-0.1133$ & $-0.2091$ & $-0.0770$ & 6.99 \\
+Heating oil, $h=1$ & 0.0468 & $-0.0649$ & $-0.1285$ & $-0.4194$ & 0.3891 & 26.69 \\
+\bottomrule
+\end{tabular}
+\caption{Risk profile of the unhedged and hedged weekly returns.}
+\label{tab:tail}
+\end{table}
+
+Two results stand out. The first is that the hedges reduce the $95\%$ value at risk roughly in
+line with the volatility, but they reduce the $99\%$ value at risk much less. For Brent at $h^*$
+the volatility falls by $21\%$ while the $99\%$ VaR falls by only $2\%$. The residual basis risk
+is therefore concentrated in the tail, and a limit set on volatility alone would understate it.
+
+The second result is the last row. The naive heating oil hedge produces a worst week of
+$-41.9\%$, against $-30.5\%$ for the position left unhedged, with an excess kurtosis of $26.7$
+and positive skewness. In other words, hedging one for one with heating oil makes the extreme
+loss worse than doing nothing. The instrument that is best when the ratio is estimated becomes
+the most dangerous when it is not, which is the clearest argument in this note for estimating
+$h$ rather than assuming it.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/return_distribution.png}
+\caption{Distribution of weekly returns, unhedged and hedged at $h^*$.}
+\end{figure}
+
+\section{The weeks that matter}
+\label{sec:extremes}
+
+Rolling statistics are averages, and the risk lives in single weeks. Table~\ref{tab:extremes}
+collects the five worst weeks of each series and shows all three returns on those dates.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Week} & \textbf{Jet fuel} & \textbf{Brent} & \textbf{Heating oil} \\
+\midrule
+2000-02-11 & $-0.0601$ & 0.0123 & $-0.6450$ \\
+2003-03-21 & $-0.2282$ & $-0.2072$ & $-0.2610$ \\
+2008-12-05 & $-0.1361$ & $-0.2534$ & $-0.1882$ \\
+2020-03-13 & $-0.3051$ & $-0.3464$ & $-0.1791$ \\
+2020-03-20 & $-0.2767$ & $-0.2329$ & $-0.1462$ \\
+2020-04-24 & $-0.2782$ & $-0.2187$ & $-0.3655$ \\
+2022-04-01 & 0.0056 & $-0.1448$ & $-0.1921$ \\
+2022-05-20 & $-0.1153$ & 0.0134 & $-0.2265$ \\
+2026-05-29 & $-0.2211$ & $-0.1406$ & $-0.0949$ \\
+\bottomrule
+\end{tabular}
+\caption{Union of the five worst weeks of each series, with all three returns.}
+\label{tab:extremes}
+\end{table}
+
+The first row is the clearest illustration of geographic basis in the whole sample. In the week
+ending 11 February 2000, New York Harbor heating oil fell by $64.5\%$ after the squeeze that
+followed an exceptionally cold winter in the US Northeast, the episode that led to the creation
+of the Northeast Home Heating Oil Reserve. Gulf Coast jet fuel fell by $6.0\%$ in the same week
+and Brent rose slightly. A regional supply shock at one delivery point barely touched the other.
+
+The rest of the table shows that neither proxy wins consistently. In the demand collapse of March
+2020 the three series moved together and Brent tracked jet fuel closely, while in 2022 the
+distillate shortage moved heating oil on its own and left jet fuel comparatively calm. That lack
+of a consistent winner is what basis risk means in practice.
+
+These weeks are kept in the sample. They are genuine market events, and removing them would
+remove precisely the part of the distribution that a hedge exists to protect against.
+
+Table~\ref{tab:worst} takes the ten worst weeks for jet fuel and adds what each hedged position
+would have returned. A hedge is not judged on its average but on whether it was present when it
+was needed. In March 2020 the Brent hedge cut a loss of $30.5\%$ to $11.0\%$, while the heating
+oil hedge left $20.9\%$. In October 2005 and December 2008 neither proxy moved with jet fuel, and
+in the second case the Brent hedge made the week worse than it would have been unhedged.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Week} & \textbf{Jet fuel} & \textbf{Brent} & \textbf{Heating oil} & \textbf{Hedged, Brent} & \textbf{Hedged, heat. oil} \\
+\midrule
+2001-09-21 & $-0.1489$ & $-0.1137$ & $-0.1816$ & $-0.0848$ & $-0.0516$ \\
+2003-03-21 & $-0.2282$ & $-0.2072$ & $-0.2610$ & $-0.1114$ & $-0.0884$ \\
+2005-10-21 & $-0.1628$ & $-0.0262$ & $-0.0333$ & $-0.1481$ & $-0.1450$ \\
+2005-10-28 & $-0.1417$ & 0.0435 & $-0.0126$ & $-0.1663$ & $-0.1350$ \\
+2008-12-12 & $-0.1440$ & 0.1347 & 0.0445 & $-0.2199$ & $-0.1679$ \\
+2020-03-13 & $-0.3051$ & $-0.3464$ & $-0.1791$ & $-0.1098$ & $-0.2091$ \\
+2020-03-20 & $-0.2767$ & $-0.2329$ & $-0.1462$ & $-0.1454$ & $-0.1984$ \\
+2020-04-24 & $-0.2782$ & $-0.2187$ & $-0.3655$ & $-0.1549$ & $-0.0824$ \\
+2023-02-03 & $-0.2205$ & $-0.0793$ & $-0.1531$ & $-0.1758$ & $-0.1386$ \\
+2026-05-29 & $-0.2211$ & $-0.1406$ & $-0.0949$ & $-0.1419$ & $-0.1703$ \\
+\bottomrule
+\end{tabular}
+\caption{The ten worst weeks for jet fuel, with the return of each hedged position at $h^*$.}
+\label{tab:worst}
+\end{table}
+
+\section{Stability of the hedge ratio}
+
+A single full-sample number hides the question a hedger actually cares about, which is whether
+the relationship holds over time. Figures~\ref{fig:corr} and~\ref{fig:rollh} show the 52-week
+rolling correlation and the 52-week rolling hedge ratio.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/rolling_correlation.png}
+\caption{52-week rolling correlation of each proxy with jet fuel.}
+\label{fig:corr}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/rolling_hedge_ratio.png}
+\caption{52-week rolling minimum-variance hedge ratio.}
+\label{fig:rollh}
+\end{figure}
+
+Table~\ref{tab:rollh} gives the distribution of the two rolling ratios. The Brent ratio moves
+between $0.22$ and $0.83$ with a mean of $0.54$, and the heating oil ratio between $0.21$ and
+$1.17$ with a mean of $0.60$. The spread between the minimum and the maximum is the estimation
+risk that a hedger carries, and it is the reason the next section repeats the exercise out of
+sample.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lrr}
+\toprule
+ & \textbf{Brent} & \textbf{Heating oil} \\
+\midrule
+Observations & 1{,}335 & 1{,}335 \\
+Mean & 0.539 & 0.601 \\
+Standard deviation & 0.111 & 0.116 \\
+Minimum & 0.223 & 0.211 \\
+Median & 0.538 & 0.591 \\
+Maximum & 0.826 & 1.168 \\
+\bottomrule
+\end{tabular}
+\caption{Distribution of the 52-week rolling hedge ratio.}
+\label{tab:rollh}
+\end{table}
+
+\section{Out-of-sample evaluation}
+
+Everything above is computed in sample. The ratio $h^*$ is estimated on the whole history and
+then applied to that same history, which is not a hedge that anybody could have put on. The
+implementable version estimates the ratio on the previous 52 weeks only and applies it to the
+following week. In code this is a one-period lag of the rolling estimate, and it is the single
+step that separates a result from an artefact.
+
+Four positions are compared on the same sample, which starts 52 weeks after the beginning of the
+data so that every column covers identical dates. Table~\ref{tab:oos} reports the outcome.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+ & \textbf{Volatility} & \textbf{Variance} & \textbf{Var. reduction} & \textbf{VaR 95\%} & \textbf{Worst week} \\
+\midrule
+Unhedged & 0.0490 & 0.0024 & 0.0000 & $-0.0746$ & $-0.3051$ \\
+\midrule
+Brent, rolling $h$ & 0.0391 & 0.0015 & 0.3652 & $-0.0586$ & $-0.2148$ \\
+Brent, static $h^*$ & 0.0387 & 0.0015 & 0.3784 & $-0.0589$ & $-0.2199$ \\
+Brent, naive $h=1$ & 0.0451 & 0.0020 & 0.1524 & $-0.0678$ & $-0.2787$ \\
+\midrule
+Heating oil, rolling $h$ & 0.0359 & 0.0013 & 0.4638 & $-0.0533$ & $-0.2071$ \\
+Heating oil, static $h^*$ & 0.0358 & 0.0013 & 0.4662 & $-0.0528$ & $-0.2091$ \\
+Heating oil, naive $h=1$ & 0.0406 & 0.0017 & 0.3135 & $-0.0637$ & $-0.2273$ \\
+\bottomrule
+\end{tabular}
+\caption{Out-of-sample comparison. The static column uses the full-sample ratio and is therefore
+optimistic by construction; the rolling column is implementable.}
+\label{tab:oos}
+\end{table}
+
+The static column is an upper bound: it is what the method would deliver with perfect hindsight.
+The rolling column is what it actually delivers. The two are almost identical. For heating oil
+the rolling hedge removes $46.4\%$ of the variance against $46.6\%$ for the full-sample ratio,
+and for Brent $36.5\%$ against $37.8\%$. The instability visible in Figure~\ref{fig:rollh} is
+therefore real, but it is not large enough to destroy the hedge: a hedger who re-estimated the
+ratio every week on the previous year of data would have captured essentially all of the
+available benefit.
+
+One detail is worth noting. The naive heating oil hedge performs much better here, at $31.4\%$,
+than on the full sample, where it removed only $10.6\%$. The difference comes from the sample,
+not from the method: the out-of-sample comparison starts 52 weeks later and therefore excludes
+the heating oil squeeze of early 2000, which dominates the full-sample figure. The sensitivity
+of the naive hedge to a single episode is itself an argument against it.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/rolling_volatility_strategies.png}
+\caption{52-week rolling volatility of the hedging strategies.}
+\end{figure}
+
+\section{Conclusions}
+
+Three conclusions follow from the results.
+
+\textbf{Heating oil is the better proxy, and product similarity is the reason.} It achieves a
+higher correlation with jet fuel, $0.65$ against $0.61$, and a higher hedge effectiveness,
+$42.6\%$ against $37.8\%$, and it keeps that advantage out of sample. This happens even though
+the heating oil series is quoted in New York Harbor while the jet fuel series is quoted on the
+Gulf Coast, so the comparison is not even on the geographic side. Two middle distillates track
+each other better than a middle distillate and a crude benchmark.
+
+\textbf{The ratio has to be estimated.} The minimum-variance ratio is close to $0.55$ for both
+instruments, far from one. A one-for-one hedge keeps only a small part of the benefit, and with
+heating oil it produces a worse extreme loss than holding the exposure unhedged. The instrument
+that is best when $h$ is estimated is the most dangerous when it is not.
+
+\textbf{The ratio is stable enough to be used.} Despite a rolling estimate that moves across a
+wide range, the implementable hedge performs almost as well as the full-sample one. Estimation
+error is not what limits this hedge. What limits it is the basis itself: more than half of the
+weekly variation of jet fuel remains after the best available hedge, and the residual is
+concentrated in the tail.
+
+\section*{Limitations}
+
+The study uses spot prices as a proxy for the corresponding futures. A hedge is implemented in
+futures and therefore carries roll yield, margin and transaction costs that are ignored here, so
+the variance reductions reported above should be read as an upper bound on what a real hedging
+programme would achieve.
+
+The delivery points do not match. Gulf Coast jet fuel is hedged with a New York Harbor heating
+oil quotation, so the product basis and the geographic basis are mixed together. The natural
+extension of this work is to repeat the exercise with a Gulf Coast distillate quotation, which
+would separate the two effects and test whether the advantage of heating oil grows once the
+geographic mismatch is removed.
+
+The data are weekly. A position rebalanced daily would face a different trade-off between basis
+risk and transaction costs, and the hedge ratio estimated on daily returns need not equal the one
+estimated on weekly returns.
+
+Finally, the ratio is estimated by ordinary least squares on log returns, which assumes that the
+relationship is linear and that the second moments are stable inside the estimation window. The
+out-of-sample test in Table~\ref{tab:oos} is the check on that assumption rather than an addition
+to the results.
+
+\section*{Reproducibility}
+
+The data, the notebook and the figures of this note are available at
+\href{https://github.com/alfredoberlose}{github.com/alfredoberlose}. All three series are public
+and can be downloaded from FRED with the codes listed in Table~\ref{tab:data}.
+
+\section*{References}
+
+\begin{itemize}\setlength{\itemsep}{0.2em}
+\item Ederington, L.~H. (1979). The Hedging Performance of the New Futures Markets. \textit{The Journal of Finance}, 34(1), 157--170.
+\item Johnson, L.~L. (1960). The Theory of Hedging and Speculation in Commodity Futures. \textit{The Review of Economic Studies}, 27(3), 139--151.
+\item Adams, Z. and Gerner, M. (2012). Cross Hedging Jet-Fuel Price Exposure. \textit{Energy Economics}, 34(5).
+\item Hull, J.~C. \textit{Options, Futures, and Other Derivatives}. Pearson.
+\end{itemize}
+
+\end{document}
