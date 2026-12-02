@@ -17,7 +17,7 @@ Weekly data, January 2000 to September 2026, 1,386 weekly log returns.
 | Variance reduction at `h = 1` | 15.1% | 10.6% |
 | Out-of-sample variance reduction | 36.5% | **46.4%** |
 
-![Jet fuel returns against each proxy, with the fitted minimum-variance hedge ratio](paper/figures/scatter_regression.png)
+![Jet fuel returns against each proxy, with the fitted minimum-variance hedge ratio](scatter_regression.png)
 
 *The fitted line through each cloud **is** the hedge ratio: its slope is `h*`, and the spread of
 the points around it is the basis risk that no choice of `h` can remove.*
@@ -58,7 +58,7 @@ Setting `h = 1` instead gives a variance reduction of `(σF/σS)·(2ρ − σF/�
 **negative** when `ρ < σF/(2σS)`. On this sample the thresholds are 0.545 for Brent and 0.609 for
 heating oil, against observed correlations of 0.615 and 0.652 — both above, but by a thin margin.
 
-![Variance of the hedged position as a function of the hedge ratio](paper/figures/variance_vs_hedge_ratio.png)
+![Variance of the hedged position as a function of the hedge ratio](variance_vs_hedge_ratio.png)
 
 *Where you sit on this parabola is a decision. The naive `h = 1` is a point on it, not a neutral
 default, and with heating oil it sits far enough from the minimum to give back three quarters of
@@ -70,7 +70,7 @@ The hedge ratio is not constant. The 52-week rolling estimate moves between 0.21
 heating oil and between 0.22 and 0.83 for Brent, and the correlation with jet fuel is visibly
 higher during the 2020 demand collapse than in 2008.
 
-![52-week rolling minimum-variance hedge ratio](paper/figures/rolling_hedge_ratio.png)
+![52-week rolling minimum-variance hedge ratio](rolling_hedge_ratio.png)
 
 That instability is real but not disabling. The out-of-sample test — ratio estimated on weeks
 `t-52` to `t-1`, applied at `t` — gives 46.4% variance reduction against 46.6% for the
